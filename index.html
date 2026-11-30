@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pokémon adventní kalendář</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: radial-gradient(circle at top, #1e3a5f, #0b1a2e 70%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 15px;
+    overflow-x: hidden;
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 2.4rem;
+    color: #ffcb05;
+    text-shadow: 3px 3px 0 #2a75bb, 5px 5px 0 #000;
+    letter-spacing: 1px;
+    text-align: center;
+  }
+  .podtitul { margin-bottom: 25px; opacity: .85; text-align: center; }
+
+  .mrizka {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 22px;
+    max-width: 800px;
+    width: 100%;
+  }
+
+  /* ---------- POKÉBALL ---------- */
+  .pokeball {
+    position: relative;
+    width: 110px;
+    height: 110px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: linear-gradient(to bottom, #e3350d 0%, #e3350d 47%, #111 47%, #111 53%, #f5f5f5 53%, #f5f5f5 100%);
+    box-shadow: inset -8px -8px 14px rgba(0,0,0,.35), 0 8px 18px rgba(0,0,0,.5);
+    cursor: pointer;
+    transition: transform .25s;
+    user-select: none;
+  }
+  .pokeball:hover { transform: scale(1.08) rotate(-6deg); }
+
+  .pokeball .tlacitko {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 38px; height: 38px;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    border: 5px solid #111;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900;
+    font-size: 1.05rem;
+    color: #111;
+    box-shadow: 0 0 0 4px #fff inset;
+    z-index: 2;
+  }
+
+  /* zamčený – šedý */
+  .pokeball.zamceno {
+    filter: grayscale(.85) brightness(.6);
+    cursor: not-allowed;
+  }
+  .pokeball.zamceno::after {
+    content: "🔒";
+    position: absolute;
+    top: 8px; right: 8px;
+    font-size: 1.1rem;
+    z-index: 3;
+  }
+
+  /* otevřený – červený */
+  .pokeball.otevreno {
+    background: linear-gradient(to bottom, #ee1515 0%, #ee1515 47%, #111 47%, #111 53%, #f5f5f5 53%, #f5f5f5 100%);
+    animation: zablesk .6s ease;
+  }
+  .pokeball.otevreno .tlacitko { background: #ee1515; }
+
+  @keyframes zablesk {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(227,53,13,.9); }
+    50% { transform: scale(1.2); box-shadow: 0 0 40px 20px rgba(227,53,13,.5); }
+    100% { transform: scale(1); }
+  }
+  @keyframes zatreseni {
+    0%,100% { transform: rotate(0); }
+    20% { transform: rotate(-18deg); }
+    40% { transform: rotate(18deg); }
+    60% { transform: rotate(-12deg); }
+    80% { transform: rotate(12deg); }
+  }
+  .pokeball.treseni { animation: zatreseni .5s ease; }
+
+  /* ---------- MODAL ---------- */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.75);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 10;
+    padding: 15px;
+    cursor: pointer;
+  }
+  .overlay.zobrazeno { display: flex; }
+  .okno {
+    background: #fff;
+    color: #222;
+    border-radius: 20px;
+    padding: 24px 28px 28px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    border: 6px solid #e3350d;
+    box-shadow: 0 0 0 6px #111, 0 20px 40px rgba(0,0,0,.6);
+    animation: vyskok .35s ease;
+    cursor: default;
+  }
+  @keyframes vyskok { from { transform: scale(.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .okno .den { color: #2a75bb; font-weight: 900; font-size: 1.1rem; margin-bottom: 6px; }
+  .okno img {
+    width: 100%;
+    max-width: 240px;
+    aspect-ratio: 1;
+    object-fit: contain;
+    animation: vyjeti .5s ease;
+  }
+  @keyframes vyjeti { from { transform: translateY(40px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+  .okno h2 { margin: 4px 0 0; color: #e3350d; font-size: 1.8rem; }
+  .okno .pokedex { color: #888; font-weight: 700; font-size: .9rem; }
+</style>
+</head>
+<body>
+
+<h1>Adventní kalendář</h1>
+<div class="podtitul">⚡Každý den jeden Pokeball.⚡</div>
+
+<div class="mrizka" id="mrizka"></div>
+
+<div class="overlay" id="overlay">
+  <div class="okno">
+    <div class="den" id="oknoDen"></div>
+    <img id="oknoObrazek" src="" alt="">
+    <h2 id="oknoNadpis">…</h2>
+    <div class="pokedex" id="oknoCislo"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   NEJZNÁMĚJŠÍ POKÉMONI (Pokédex ID) – z nich se losuje 23 bez opakování.
+   Pikachu (25) tu NENÍ, protože je napevno na 24. den.
+   ============================================================ */
+const PIKACHU = 25;
+const ZNAMI_POKEMONI = [
+  1, 4, 6, 7, 9, 12, 39, 52, 54, 59, 65, 68, 94, 104, 129, 130, 131,
+  133, 134, 135, 136, 143, 144, 145, 146, 149, 150, 151,
+  155, 157, 196, 197, 212, 248, 249, 250, 252, 255, 258, 282,
+  384, 393, 445, 448, 470, 471, 483, 484, 493, 658, 700, 778
+];
+
+/* ============================================================
+   TESTOVÁNÍ – pro test změň "return day;" např. na "return 24;"
+   ============================================================ */
+function getTodayDay() {
+    const today = new Date();
+    const month = today.getMonth() + 1;
+    const day = today.getDate();
+    if (month === 12) return day;
+    return 0;
+}
+
+/* ---- vylosování pokémonů (uloží se, aby se po obnovení neměnili) ---- */
+let pokemoni = JSON.parse(localStorage.getItem("pokeAdventPokemoni") || "null");
+if (!pokemoni || pokemoni.length !== 24 || pokemoni[23] !== PIKACHU) {
+  const zasoba = ZNAMI_POKEMONI.filter(id => id !== PIKACHU);
+  for (let i = zasoba.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [zasoba[i], zasoba[j]] = [zasoba[j], zasoba[i]];
+  }
+  pokemoni = [...zasoba.slice(0, 23), PIKACHU];
+  localStorage.setItem("pokeAdventPokemoni", JSON.stringify(pokemoni));
+}
+
+const obrazek = id =>
+  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+
+/* ---- jména z PokéAPI (cache v localStorage) ---- */
+const jmena = JSON.parse(localStorage.getItem("pokeAdventJmena") || "{}");
+async function nactiJmeno(id) {
+  if (jmena[id]) return jmena[id];
+  try {
+    const r = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);
+    const data = await r.json();
+    const jmeno = data.name.charAt(0).toUpperCase() + data.name.slice(1).replace(/-/g, " ");
+    jmena[id] = jmeno;
+    localStorage.setItem("pokeAdventJmena", JSON.stringify(jmena));
+    return jmeno;
+  } catch { return "???"; }
+}
+
+const mrizka  = document.getElementById("mrizka");
+const overlay = document.getElementById("overlay");
+
+let otevrene = JSON.parse(localStorage.getItem("pokeAdvent") || "[]");
+
+function jeOdemceno(den) {
+  return getTodayDay() >= den;
+}
+
+function vykresli() {
+  mrizka.innerHTML = "";
+  for (let den = 1; den <= 24; den++) {
+    const ball = document.createElement("div");
+    ball.className = "pokeball";
+    ball.dataset.den = den;
+    if (!jeOdemceno(den)) ball.classList.add("zamceno");
+    if (otevrene.includes(den)) ball.classList.add("otevreno");
+    ball.innerHTML = `<div class="tlacitko">${den}</div>`;
+    ball.addEventListener("click", () => klik(den, ball));
+    mrizka.appendChild(ball);
+  }
+}
+
+async function klik(den, ball) {
+  if (!jeOdemceno(den)) {
+    ball.classList.add("treseni");
+    setTimeout(() => ball.classList.remove("treseni"), 500);
+    return;
+  }
+  if (!otevrene.includes(den)) {
+    otevrene.push(den);
+    localStorage.setItem("pokeAdvent", JSON.stringify(otevrene));
+    ball.classList.add("otevreno");
+  }
+  const id = pokemoni[den - 1];
+  document.getElementById("oknoDen").textContent    = `${den}. prosince`;
+  document.getElementById("oknoObrazek").src        = obrazek(id);
+  document.getElementById("oknoNadpis").textContent = "…";
+  document.getElementById("oknoCislo").textContent  = `#${String(id).padStart(3, "0")}`;
+  overlay.classList.add("zobrazeno");
+  document.getElementById("oknoNadpis").textContent = await nactiJmeno(id);
+}
+
+overlay.addEventListener("click", e => { if (e.target === overlay) overlay.classList.remove("zobrazeno"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") overlay.classList.remove("zobrazeno"); });
+
+vykresli();
+</script>
+</body>
+</html>
