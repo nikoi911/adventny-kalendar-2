@@ -1,260 +1,748 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pokémon adventní kalendář</title>
-<style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    font-family: "Segoe UI", Arial, sans-serif;
-    background: radial-gradient(circle at top, #1e3a5f, #0b1a2e 70%);
-    color: #fff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 30px 15px;
-    overflow-x: hidden;
-  }
-  h1 {
-    margin: 0 0 6px;
-    font-size: 2.4rem;
-    color: #ffcb05;
-    text-shadow: 3px 3px 0 #2a75bb, 5px 5px 0 #000;
-    letter-spacing: 1px;
-    text-align: center;
-  }
-  .podtitul { margin-bottom: 25px; opacity: .85; text-align: center; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎄 Adventný Kalendár 🎄</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-  .mrizka {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-    gap: 22px;
-    max-width: 800px;
-    width: 100%;
-  }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a0a2e, #16213e, #0f3460);
+            font-family: 'Georgia', serif;
+            overflow-x: hidden;
+        }
 
-  /* ---------- POKÉBALL ---------- */
-  .pokeball {
-    position: relative;
-    width: 110px;
-    height: 110px;
-    margin: 0 auto;
-    border-radius: 50%;
-    background: linear-gradient(to bottom, #e3350d 0%, #e3350d 47%, #111 47%, #111 53%, #f5f5f5 53%, #f5f5f5 100%);
-    box-shadow: inset -8px -8px 14px rgba(0,0,0,.35), 0 8px 18px rgba(0,0,0,.5);
-    cursor: pointer;
-    transition: transform .25s;
-    user-select: none;
-  }
-  .pokeball:hover { transform: scale(1.08) rotate(-6deg); }
+        /* Sněhové vločky */
+        .snowflakes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
 
-  .pokeball .tlacitko {
-    position: absolute;
-    top: 50%; left: 50%;
-    width: 38px; height: 38px;
-    transform: translate(-50%, -50%);
-    background: #fff;
-    border: 5px solid #111;
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 900;
-    font-size: 1.05rem;
-    color: #111;
-    box-shadow: 0 0 0 4px #fff inset;
-    z-index: 2;
-  }
+        .snowflake {
+            position: absolute;
+            top: -20px;
+            color: white;
+            font-size: 1.2em;
+            animation: fall linear infinite;
+            opacity: 0.7;
+        }
 
-  /* zamčený – šedý */
-  .pokeball.zamceno {
-    filter: grayscale(.85) brightness(.6);
-    cursor: not-allowed;
-  }
-  .pokeball.zamceno::after {
-    content: "🔒";
-    position: absolute;
-    top: 8px; right: 8px;
-    font-size: 1.1rem;
-    z-index: 3;
-  }
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
 
-  /* otevřený – červený */
-  .pokeball.otevreno {
-    background: linear-gradient(to bottom, #ee1515 0%, #ee1515 47%, #111 47%, #111 53%, #f5f5f5 53%, #f5f5f5 100%);
-    animation: zablesk .6s ease;
-  }
-  .pokeball.otevreno .tlacitko { background: #ee1515; }
+        h1 {
+            text-align: center;
+            color: #ffd700;
+            font-size: 2.5em;
+            padding: 30px 20px 10px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            position: relative;
+            z-index: 1;
+        }
 
-  @keyframes zablesk {
-    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(227,53,13,.9); }
-    50% { transform: scale(1.2); box-shadow: 0 0 40px 20px rgba(227,53,13,.5); }
-    100% { transform: scale(1); }
-  }
-  @keyframes zatreseni {
-    0%,100% { transform: rotate(0); }
-    20% { transform: rotate(-18deg); }
-    40% { transform: rotate(18deg); }
-    60% { transform: rotate(-12deg); }
-    80% { transform: rotate(12deg); }
-  }
-  .pokeball.treseni { animation: zatreseni .5s ease; }
+        .subtitle {
+            text-align: center;
+            color: #c9b8e8;
+            font-size: 1em;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
 
-  /* ---------- MODAL ---------- */
-  .overlay {
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,.75);
-    display: none;
-    align-items: center; justify-content: center;
-    z-index: 10;
-    padding: 15px;
-    cursor: pointer;
-  }
-  .overlay.zobrazeno { display: flex; }
-  .okno {
-    background: #fff;
-    color: #222;
-    border-radius: 20px;
-    padding: 24px 28px 28px;
-    max-width: 420px;
-    width: 100%;
-    text-align: center;
-    border: 6px solid #e3350d;
-    box-shadow: 0 0 0 6px #111, 0 20px 40px rgba(0,0,0,.6);
-    animation: vyskok .35s ease;
-    cursor: default;
-  }
-  @keyframes vyskok { from { transform: scale(.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  .okno .den { color: #2a75bb; font-weight: 900; font-size: 1.1rem; margin-bottom: 6px; }
-  .okno img {
-    width: 100%;
-    max-width: 240px;
-    aspect-ratio: 1;
-    object-fit: contain;
-    animation: vyjeti .5s ease;
-  }
-  @keyframes vyjeti { from { transform: translateY(40px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
-  .okno h2 { margin: 4px 0 0; color: #e3350d; font-size: 1.8rem; }
-  .okno .pokedex { color: #888; font-weight: 700; font-size: .9rem; }
-</style>
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .day-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .day-card.locked {
+            cursor: not-allowed;
+            opacity: 0.4;
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .day-card.available {
+            border-color: #ffd700;
+            background: rgba(255, 215, 0, 0.1);
+            animation: pulse 2s infinite;
+            cursor: pointer;
+        }
+
+        .day-card.available:hover {
+            transform: scale(1.05);
+            background: rgba(255, 215, 0, 0.2);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .day-card.opened {
+            border-color: #4ecca3;
+            background: rgba(78, 204, 163, 0.1);
+            cursor: pointer;
+        }
+
+        .day-card.opened:hover {
+            transform: scale(1.03);
+            background: rgba(78, 204, 163, 0.2);
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.3); }
+            50% { box-shadow: 0 0 25px rgba(255, 215, 0, 0.7); }
+        }
+
+        .day-number {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #ffd700;
+            display: block;
+        }
+
+        .day-card.locked .day-number {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .day-card.opened .day-number {
+            color: #4ecca3;
+        }
+
+        .day-emoji {
+            font-size: 1.5em;
+            margin-top: 5px;
+        }
+
+        .day-status {
+            font-size: 0.7em;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 5px;
+        }
+
+        .day-card.available .day-status {
+            color: #ffd700;
+        }
+
+        .day-card.opened .day-status {
+            color: #4ecca3;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: linear-gradient(135deg, #1a0a2e, #16213e);
+            border: 2px solid #ffd700;
+            border-radius: 20px;
+            padding: 40px 40px 0 40px;
+            max-width: 550px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            animation: modalIn 0.4s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+	   overflow: visible;
+        }
+
+        @keyframes modalIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-day {
+            font-size: 1em;
+            color: #c9b8e8;
+            margin-bottom: 5px;
+        }
+
+        .modal-emoji {
+            font-size: 3em;
+            margin: 10px 0;
+        }
+
+        .modal-title {
+            font-size: 1.5em;
+            color: #ffd700;
+            margin-bottom: 15px;
+        }
+
+        .modal-message {
+            font-size: 1em;
+            color: #e0e0e0;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .modal-content-area {
+            display: flex;
+            align-items: center;      
+            justify-content: center; 
+            flex-direction: column;
+            margin-top: 0;
+            padding-top: 0;
+        }
+
+        .modal-content-area img {
+            max-width: 100%;
+            max-height: 50vh;
+            border-radius: 10px;
+            margin-bottom: 0px;
+	   margin: 0 auto;
+            display: block;
+        }
+
+        .modal-link {
+            display: inline-block;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #ffd700, #ff6b6b);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-size: 1em;
+            margin: 10px 5px;
+            transition: transform 0.2s;
+        }
+
+        .modal-link:hover {
+            transform: scale(1.05);
+        }
+
+        .modal-activity {
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            color: #ffd700;
+            font-size: 0.95em;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .close-btn:hover {
+            transform: rotate(90deg);
+        }
+
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        @media (max-width: 600px) {
+            .calendar-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 10px;
+                padding: 10px;
+            }
+
+            h1 { font-size: 1.8em; }
+
+            .day-card {
+                padding: 15px 5px;
+                min-height: 80px;
+            }
+
+            .day-number { font-size: 1.4em; }
+        }
+
+        @media (max-width: 400px) {
+            .calendar-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
 </head>
 <body>
 
-<h1>Adventní kalendář</h1>
-<div class="podtitul">⚡Každý den jeden Pokeball.⚡</div>
+    <div class="snowflakes" id="snowflakes"></div>
 
-<div class="mrizka" id="mrizka"></div>
+    <h1>🎄 Tvoj Adventný Kalendár 🎄</h1>
+    <p class="subtitle">Otvor každý deň jedno políčko 💕</p>
 
-<div class="overlay" id="overlay">
-  <div class="okno">
-    <div class="den" id="oknoDen"></div>
-    <img id="oknoObrazek" src="" alt="">
-    <h2 id="oknoNadpis">…</h2>
-    <div class="pokedex" id="oknoCislo"></div>
-  </div>
-</div>
+    <div class="calendar-grid" id="calendarGrid"></div>
 
-<script>
-/* ============================================================
-   NEJZNÁMĚJŠÍ POKÉMONI (Pokédex ID) – z nich se losuje 23 bez opakování.
-   Pikachu (25) tu NENÍ, protože je napevno na 24. den.
-   ============================================================ */
-const PIKACHU = 25;
-const ZNAMI_POKEMONI = [
-  1, 4, 6, 7, 9, 12, 39, 52, 54, 59, 65, 68, 94, 104, 129, 130, 131,
-  133, 134, 135, 136, 143, 144, 145, 146, 149, 150, 151,
-  155, 157, 196, 197, 212, 248, 249, 250, 252, 255, 258, 282,
-  384, 393, 445, 448, 470, 471, 483, 484, 493, 658, 700, 778
-];
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <button class="close-btn" onclick="closeModal()">✕</button>
+            <div class="modal-day" id="modalDay"></div>
+            <div class="modal-emoji" id="modalEmoji"></div>
+            <div class="modal-title" id="modalTitle"></div>
+            <div class="modal-message" id="modalMessage"></div>
+            <div class="modal-content-area" id="modalContentArea"></div>
+        </div>
+    </div>
 
-/* ============================================================
-   TESTOVÁNÍ – pro test změň "return day;" např. na "return 24;"
-   ============================================================ */
-function getTodayDay() {
-    const today = new Date();
-    const month = today.getMonth() + 1;
-    const day = today.getDate();
-    if (month === 12) return day;
-    return 0;
-}
+    <div class="confetti-container" id="confettiContainer"></div>
 
-/* ---- vylosování pokémonů (uloží se, aby se po obnovení neměnili) ---- */
-let pokemoni = JSON.parse(localStorage.getItem("pokeAdventPokemoni") || "null");
-if (!pokemoni || pokemoni.length !== 24 || pokemoni[23] !== PIKACHU) {
-  const zasoba = ZNAMI_POKEMONI.filter(id => id !== PIKACHU);
-  for (let i = zasoba.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [zasoba[i], zasoba[j]] = [zasoba[j], zasoba[i]];
-  }
-  pokemoni = [...zasoba.slice(0, 23), PIKACHU];
-  localStorage.setItem("pokeAdventPokemoni", JSON.stringify(pokemoni));
-}
+    <script>
+        // ============================================
+        // 🎄 TU SI UPRAV OBSAH KAŽDÉHO DNE! 🎄
+        // ============================================
+        const days = [
+            {
+                day: 1,
+                emoji: "☕",
+                title: "24 dní do Vianoc, láska!",
+                message: "Dnes ti hovorím, že si môj najobľúbenejší človek na svete. Milujem ťa.❤️",
+                type: "text",  
+                content: null
+            },
+            {
+                day: 2,
+                emoji: "🎵",
+                title: "Playlist pre teba",
+                message: "Toto sú pesničky, ktoré mi pripomínajú teba 🎶",
+                type: "link",
+                content: "https://www.youtube.com/watch?v=XHjxj78AYc0"
+            },
+            {
+                day: 3,
+                emoji: "🎬",
+                title: "Film večer!",
+                message: "Dnes večer sledujeme spoločne film.",
+                type: "link",
+                content: "https://www.youtube.com/watch?v=zRAM_YFtJHQ"
+            },
+            {
+                day: 4,
+                emoji: "💌",
+                title: "List pre teba",
+                message: "Chtěla bych ti jen připomenout, jak moc pro mě znamenáš. ❤️ Jsem neskutečně šťastná, že tě mám, a každý den jsem vděčná za to, že jsi právě ty součástí mého života. Děkuju za všechno, co pro mě děláš. Miluju tě! ❤️",
+                type: "text",
+                content: null
+            },
+            {
+                day: 5,
+                emoji: "📸",
+                title: "Spomienka",
+                message: "Táto fotka mi robí srdce teplé každý deň 🥰",
+                type: "image",
+                content: "https://imgur.com/Q71wALk.jpg"
+            },
+            {
+                day: 6,
+                emoji: "🎮",
+                title: "Game day!",
+                message: "Dnes hráme čo chceš a ja sa budem tváriť, že ma to baví 😄",
+                type: "text",
+                content: null
+            },
+            {
+                day: 7,
+                emoji: "🌟",
+                title: "7 vecí, ktoré na tebe milujem",
+                message: `1. Tvoj smiech\n2. Tvoje objatia\n3. Ako sa staráš o ostatných\n4. Tvoj humor\n5. Tvoje oči\n6. Tvoja trpezlivosť\n7. Proste všetko 💛`,
+                type: "text",
+                content: null
+            },
+            {
+                day: 8,
+                emoji: "📸",
+                title: "Spomienka #2",
+                message: "Na tento moment nezabúdam!",
+                type: "image",
+                content: "https://imgur.com/w3fiNps.jpg"
+            },
+            {
+                day: 9,
+                emoji: "🎶",
+                title: "Naša pesnička",
+                message: "Táto pieseň mi vždy pripomenie teba",
+                type: "link",
+                content: "https://youtu.be/7kF7IUkSSVU"
+            },
+            {
+                day: 10,
+                emoji: "🎬",
+                title: "Film večer?!",
+                message: "Dnes večer sledujeme spoločne film. Vyberáš ty!",
+                type: "image",
+                content: "https://imgur.com/EeEGGf1.jpg"
+            },
+            {
+                day: 11,
+                emoji: "💆",
+                title: "Chill day",
+                message: "Dnes robíme veci, ktoré chceš ty!",
+                type: "text",
+                content: null
+            },
+            {
+                day: 12,
+                emoji: "⭐️",
+                title: "Hviezdna noc",
+                message: "Dnes večer sa ideme pozrieť na hviezdy. Zabal sa do deky! 🌟",
+                type: "link",
+                content: "https://www.youtube.com/watch?v=E-ZMuy8qgxw"
+            },
+            {
+                day: 13,
+                emoji: "💛",
+                title: "Naša pesnička #2",
+                message: "Pesnička, ktorá sa nám obom páči?!",
+                type: "link",
+                content: "https://youtu.be/ogxLNlgKM8c?is=akgWrznak1gaAiAq"
+            },
+            {
+                day: 14,
+                emoji: "📸",
+                title: "Spomienka #3",
+                message: "Táto fotka vystihuje presne to, ako moc ťa milujem.❤️",
+                type: "image",
+                content: "https://imgur.com/RrxLXui.jpg"
+            },
+            {
+                day: 15,
+                emoji: "📝",
+                title: "15 dôvodov prečo ťa milujem",
+                message: "15 nestačí, ale začneme tu...\n\n1. Si ten najlepší človek čo poznám\n2. Robíš ma lepším človekom\n3. Tvoj smiech je môj obľúbený zvuk\n... a ešte 12 keď sa stretneme 💕",
+                type: "text",
+                content: null
+            },
+            {
+                day: 16,
+                emoji: "🏃",
+                title: "Adventure time!",
+                message: "Dnes ideme von! Oblečenie teplé, nálada dobrá 🌨️",
+                type: "text",
+                content: null
+            },
+            {
+                day: 17,
+                emoji: "🎬",
+                title: "Romantický večer",
+                message: "Film, my dvaja. Nič iné nepotrebujeme 💫. PS: Sleddujeme film podľa tvojho výberu.",
+                type: "image",
+                content: "https://imgur.com/W5eJptO.jpg"
+            },
+            {
+                day: 18,
+                emoji: "🎲",
+                title: "Game night!",
+                message: "Súboj! Vyberáš hru ty, ale ja dominujem 😏",
+                type: "text",
+                content: null
+            },
+            {
+                day: 19,
+                emoji: "💬",
+                title: "Ako sme sa spoznali?",
+                message: "Dnes sú to 4 mesiace a v pesničke si zaspomínaš, ako to všetko začalo 🎶",
+                type: "link",
+                content: "https://youtu.be/HsaJRHSJo2g?si=sb9s13s78WC4wH8J"
+            },
+            {
+                day: 20,
+                emoji: "📸",
+                title: "Spomienka #4",
+                message: "Táto fotka je jedna z mojich najobľúbenejších 🥰",
+                type: "image",
+                content: "https://imgur.com/E3woTqJ.jpg"
+            },
+            {
+                day: 21,
+                emoji: "🎶",
+                title: "My",
+                message: "Si všetko čo mám!",
+                type: "link",
+                content: "https://youtu.be/ZPy9saQJulA?is=rkQ8XD6yWC7lUlqD"
+            },
+            {
+                day: 22,
+                emoji: "📸",
+                title: "Spomienka #5",
+                message: "Milujem ťa. PS: Ten prostredníček neber vážne ❤️",
+                type: "image",
+                content: "https://imgur.com/w4ePrNC.jpg"
+            },
+            {
+                day: 23,
+                emoji: "📖",
+                title: "Príbeh pre teba",
+                message: "Bol raz jeden chlapec, ktorý robil moje srdce šťastným každý deň...\n\nA ten chlapec si TY. 💛\n\nMilujem ťa viac ako slová dokážu vyjadriť.",
+                type: "image",
+                content: "https://imgur.com/uRhveaK.jpg"
+            },
+            {
+                day: 24,
+                emoji: "❤️",
+                title: "Štedrý večer",
+                message: "Najkrajší darček pod stromčekom si TY. Šťastné a veselé Vianoce, láska moja.🎄Milujem ťa.❤️",
+                type: "link",
+                content: "https://youtu.be/c8AHr8ynuFg?si=zcUBdjKCW6dgb8Yz"
+            },
+	];
 
-const obrazek = id =>
-  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+        // ============================================
+        // NASTAVENÍ - změň rok pokud treba
+        // ============================================
+        const ADVENT_YEAR = 2024;
 
-/* ---- jména z PokéAPI (cache v localStorage) ---- */
-const jmena = JSON.parse(localStorage.getItem("pokeAdventJmena") || "{}");
-async function nactiJmeno(id) {
-  if (jmena[id]) return jmena[id];
-  try {
-    const r = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);
-    const data = await r.json();
-    const jmeno = data.name.charAt(0).toUpperCase() + data.name.slice(1).replace(/-/g, " ");
-    jmena[id] = jmeno;
-    localStorage.setItem("pokeAdventJmena", JSON.stringify(jmena));
-    return jmeno;
-  } catch { return "???"; }
-}
+        // ============================================
+        // LOGIKA - nemusíš meniť
+        // ============================================
 
-const mrizka  = document.getElementById("mrizka");
-const overlay = document.getElementById("overlay");
+        function getTodayDay() {
+            const today = new Date();
+            const month = today.getMonth() + 1;
+            const day = today.getDate();
+            if (month === 12) return day;
+            return 0;
+        }
 
-let otevrene = JSON.parse(localStorage.getItem("pokeAdvent") || "[]");
+        function getOpenedDays() {
+            const saved = localStorage.getItem('adventOpened');
+            return saved ? JSON.parse(saved) : [];
+        }
 
-function jeOdemceno(den) {
-  return getTodayDay() >= den;
-}
+        function markAsOpened(day) {
+            const opened = getOpenedDays();
+            if (!opened.includes(day)) {
+                opened.push(day);
+                localStorage.setItem('adventOpened', JSON.stringify(opened));
+            }
+        }
 
-function vykresli() {
-  mrizka.innerHTML = "";
-  for (let den = 1; den <= 24; den++) {
-    const ball = document.createElement("div");
-    ball.className = "pokeball";
-    ball.dataset.den = den;
-    if (!jeOdemceno(den)) ball.classList.add("zamceno");
-    if (otevrene.includes(den)) ball.classList.add("otevreno");
-    ball.innerHTML = `<div class="tlacitko">${den}</div>`;
-    ball.addEventListener("click", () => klik(den, ball));
-    mrizka.appendChild(ball);
-  }
-}
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            const todayDay = getTodayDay();
+            const openedDays = getOpenedDays();
 
-async function klik(den, ball) {
-  if (!jeOdemceno(den)) {
-    ball.classList.add("treseni");
-    setTimeout(() => ball.classList.remove("treseni"), 500);
-    return;
-  }
-  if (!otevrene.includes(den)) {
-    otevrene.push(den);
-    localStorage.setItem("pokeAdvent", JSON.stringify(otevrene));
-    ball.classList.add("otevreno");
-  }
-  const id = pokemoni[den - 1];
-  document.getElementById("oknoDen").textContent    = `${den}. prosince`;
-  document.getElementById("oknoObrazek").src        = obrazek(id);
-  document.getElementById("oknoNadpis").textContent = "…";
-  document.getElementById("oknoCislo").textContent  = `#${String(id).padStart(3, "0")}`;
-  overlay.classList.add("zobrazeno");
-  document.getElementById("oknoNadpis").textContent = await nactiJmeno(id);
-}
+            grid.innerHTML = '';
 
-overlay.addEventListener("click", e => { if (e.target === overlay) overlay.classList.remove("zobrazeno"); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") overlay.classList.remove("zobrazeno"); });
+            days.forEach(dayData => {
+                const card = document.createElement('div');
+                card.className = 'day-card';
 
-vykresli();
-</script>
+                let status = '';
+                if (dayData.day > todayDay) {
+                    card.classList.add('locked');
+                    status = '🔒';
+                } else if (openedDays.includes(dayData.day)) {
+                    card.classList.add('opened');
+                    status = '✓ otvorené';
+                } else {
+                    card.classList.add('available');
+                    status = '✨ otvor ma!';
+                }
+
+                card.innerHTML = `
+                    <span class="day-number">${dayData.day}</span>
+                    <span class="day-emoji">${dayData.day > todayDay ? '🔒' : dayData.emoji}</span>
+                    <span class="day-status">${status}</span>
+                `;
+
+                if (dayData.day <= todayDay) {
+                    card.addEventListener('click', () => openDay(dayData));
+                }
+
+                grid.appendChild(card);
+            });
+        }
+
+        function openDay(dayData) {
+            markAsOpened(dayData.day);
+            renderCalendar();
+
+            document.getElementById('modalDay').textContent = `${dayData.day}. december`;
+            document.getElementById('modalEmoji').textContent = dayData.emoji;
+            document.getElementById('modalTitle').textContent = dayData.title;
+            document.getElementById('modalMessage').textContent = dayData.message;
+
+            const contentArea = document.getElementById('modalContentArea');
+            contentArea.innerHTML = '';
+
+            switch (dayData.type) {
+                case 'link':
+                    contentArea.innerHTML = `
+                        <a href="${dayData.content}" target="_blank" class="modal-link">
+                            ${dayData.linkText || '🔗 Otvoriť odkaz'}
+                        </a>
+                    `;
+                    break;
+
+                case 'image':
+    		  contentArea.innerHTML = `
+        		      <img 
+                            src="${dayData.content}?t=${Date.now()}" 
+                            alt="Prekvapenie"
+                            onload="this.style.opacity='1'"
+                            onerror="this.parentElement.innerHTML='<p style=color:#ff6b6b>Fotka se nenačetla 😕 Zkontroluj odkaz</p>'"
+            style="max-width:100%; display:block; border-radius:10px; opacity:0; transition: opacity 0.5s"
+        />
+    `;
+    break;
+
+                case 'youtube':
+                    contentArea.innerHTML = `
+                        <iframe 
+                            width="100%" 
+                            height="250" 
+                            src="https://www.youtube.com/embed/${dayData.content}" 
+                            frameborder="0" 
+                            allowfullscreen
+                            style="border-radius: 10px;">
+                        </iframe>
+                    `;
+                    break;
+
+                case 'spotify':
+                    // Automaticky extrahujeme playlist ID z URL
+                    const spotifyUrl = dayData.content;
+                    const playlistId = spotifyUrl.includes('playlist/')
+                        ? spotifyUrl.split('playlist/')[1]
+                        : spotifyUrl;
+                    contentArea.innerHTML = `
+                        <iframe 
+                            src="https://open.spotify.com/embed/playlist/${playlistId}" 
+                            width="100%" 
+                            height="200" 
+                            frameborder="0" 
+                            allowtransparency="true" 
+                            allow="encrypted-media"
+                            style="border-radius: 10px;">
+                        </iframe>
+                    `;
+                    break;
+
+                default:
+                    break;
+            }
+
+            document.getElementById('modalOverlay').classList.add('active');
+            launchConfetti();
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        document.getElementById('modalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // Sněhové vločky
+        function createSnowflakes() {
+            const container = document.getElementById('snowflakes');
+            const flakes = ['❄', '❅', '❆', '✦', '·'];
+            for (let i = 0; i < 30; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+                flake.style.left = Math.random() * 100 + 'vw';
+                flake.style.fontSize = (Math.random() * 1.5 + 0.5) + 'em';
+                flake.style.animationDuration = (Math.random() * 8 + 5) + 's';
+                flake.style.animationDelay = (Math.random() * 10) + 's';
+                container.appendChild(flake);
+            }
+        }
+
+        // Konfety
+        function launchConfetti() {
+            const container = document.getElementById('confettiContainer');
+            container.innerHTML = '';
+            const colors = ['#ffd700', '#ff6b6b', '#4ecca3', '#c9b8e8', '#ffffff'];
+            for (let i = 0; i < 60; i++) {
+                const piece = document.createElement('div');
+                piece.style.cssText = `
+                    position: absolute;
+                    width: 10px;
+                    height: 10px;
+                    background: ${colors[Math.floor(Math.random() * colors.length)]};
+                    left: ${Math.random() * 100}%;
+                    top: -20px;
+                    border-radius: ${Math.random() > 0.5 ? '50%' : '0'};
+                    animation: confettiFall ${Math.random() * 2 + 1.5}s linear forwards;
+                    transform: rotate(${Math.random() * 360}deg);
+                `;
+                container.appendChild(piece);
+            }
+
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes confettiFall {
+                    to {
+                        top: 110vh;
+                        transform: rotate(${Math.random() * 720}deg);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+
+            setTimeout(() => { container.innerHTML = ''; }, 4000);
+        }
+
+        // Init
+        createSnowflakes();
+        renderCalendar();
+    </script>
 </body>
 </html>
+
